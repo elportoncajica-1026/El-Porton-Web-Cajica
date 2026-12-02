@@ -5,6 +5,7 @@ import { direccionAGuardar, esTipoPedido } from '@/lib/tipo-pedido';
 import { origenDePedido } from '@/lib/rastreo';
 import { supabaseRest } from '@/lib/supabase';
 import { CANAL_PEDIDOS } from '@/lib/vigia-pedidos';
+import { estadoEn, GRACIA_SERVIDOR_MIN, mensajeCerrado, puedePedir } from '@/lib/horario';
 import {
   crearLimitador,
   esTrampa,
@@ -33,8 +34,8 @@ import {
  *     WhatsApp se abra con ellos, marcando `guardado: false`.
  *
  * Un pedido solo se rechaza cuando los datos están mal (producto que no
- * existe, adición que no aplica, cantidad imposible). Nunca por una
- * caída de infraestructura.
+ * existe, adición que no aplica, cantidad imposible) o cuando llega fuera
+ * del horario de atención. Nunca por una caída de infraestructura.
  * ============================================================= */
 
 export const dynamic = 'force-dynamic';
@@ -175,6 +176,17 @@ export async function POST(req: Request) {
     });
   }
   if (!limitadorIp.permitir(ipDe(req.headers))) return rechazoPorExceso();
+
+  /* ---------- 1c. horario ----------
+     Fuera del horario de atención no entra ningún pedido: nadie lo vería
+     hasta el día siguiente y el cliente se quedaría esperando. El carrito
+     ya bloquea el botón, pero una pestaña abierta desde antes (o alguien
+     que llame a la API directamente) podría intentarlo igual; la última
+     palabra la tiene el servidor, con la hora de Cajicá. Hay unos minutos
+     de gracia tras el cierre para quien ya estaba llenando sus datos. */
+  if (!puedePedir(new Date(), GRACIA_SERVIDOR_MIN)) {
+    return NextResponse.json({ ok: false, cerrado: true, errores: [mensajeCerrado(estadoEn())] }, { status: 409 });
+  }
 
   /* ---------- 2. datos de despacho ----------
      Recoger y comer en el restaurante no llevan dirección: en

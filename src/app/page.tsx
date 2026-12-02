@@ -8,6 +8,7 @@ import Tienda from '@/componentes/Tienda';
 import RevelarAlScroll from '@/componentes/RevelarAlScroll';
 import Lightbox from '@/componentes/Lightbox';
 import InsigniaHorario from '@/componentes/InsigniaHorario';
+import AvisoCerrado from '@/componentes/AvisoCerrado';
 import DatosEstructurados from '@/componentes/DatosEstructurados';
 import FondoParticulas from '@/componentes/FondoParticulas';
 import Rastreo from '@/componentes/Rastreo';
@@ -64,6 +65,7 @@ export default async function Portada() {
       <MurcielagosHalloween />
       <NavidadAmbiente />
       <InsigniaHorario />
+      <AvisoCerrado />
 
       <main>
         <Hero />

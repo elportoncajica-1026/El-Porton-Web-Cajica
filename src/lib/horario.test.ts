@@ -10,6 +10,11 @@ import {
   horarioDe,
   momentoLocal,
   pascuaUTC,
+  puedePedir,
+  textoReapertura,
+  mensajeCerrado,
+  GRACIA_SERVIDOR_MIN,
+  resumenHorario,
 } from '@/lib/horario';
 
 /** Fecha y hora EN CAJICÁ (UTC-5) expresada como instante real. */
@@ -246,5 +251,44 @@ describe('lectura de la hora local', () => {
     const L = momentoLocal(new Date(Date.UTC(2026, 1, 18, 2, 0)));
     expect(L.d).toBe(17);
     expect(L.minutos).toBe(21 * 60);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+describe('¿se puede pedir ahora?', () => {
+  it('abierto: sí; cerrado: no', () => {
+    expect(puedePedir(enCajica(2026, 2, 17, 15))).toBe(true);
+    expect(puedePedir(enCajica(2026, 2, 17, 23))).toBe(false);
+    expect(puedePedir(enCajica(2026, 2, 16, 15))).toBe(false); // lunes normal
+  });
+
+  it('el servidor da unos minutos de gracia DESPUÉS del cierre, no antes de abrir', () => {
+    expect(puedePedir(enCajica(2026, 2, 17, 22, 3))).toBe(false);
+    expect(puedePedir(enCajica(2026, 2, 17, 22, 3), GRACIA_SERVIDOR_MIN)).toBe(true);
+    expect(puedePedir(enCajica(2026, 2, 17, 22, 6), GRACIA_SERVIDOR_MIN)).toBe(false);
+    expect(puedePedir(enCajica(2026, 2, 17, 12, 58), GRACIA_SERVIDOR_MIN)).toBe(false);
+  });
+
+  it('dice cuándo vuelve a abrir, con "a la 1" y "a las"', () => {
+    expect(textoReapertura(estadoEn(enCajica(2026, 2, 17, 11)))).toBe('Abrimos hoy a la 1:00 p.m.');
+    expect(textoReapertura(estadoEn(enCajica(2026, 2, 17, 23)))).toBe('Abrimos mañana a la 1:00 p.m.');
+    expect(textoReapertura({ abierto: false, cierraA: '', proxima: { etiqueta: 'hoy', hora: '5:00 p.m.' } })).toBe(
+      'Abrimos hoy a las 5:00 p.m.',
+    );
+    expect(textoReapertura({ abierto: false, cierraA: '', proxima: null })).toBe('');
+  });
+
+  it('el mensaje de cerrado explica qué pasa con el pedido', () => {
+    const m = mensajeCerrado(estadoEn(enCajica(2026, 2, 17, 23)));
+    expect(m).toMatch(/cerrados/);
+    expect(m).toMatch(/Abrimos mañana a la 1:00 p\.m\./);
+    expect(m).toMatch(/carrito/);
+    expect(m).not.toMatch(/\.\./); // sin doble punto tras "p.m."
+  });
+});
+
+describe('resumen del horario', () => {
+  it('sale de la configuración del negocio', () => {
+    expect(resumenHorario()).toBe('Martes a domingo y lunes festivos · 1:00 p.m. a 10:00 p.m.');
   });
 });

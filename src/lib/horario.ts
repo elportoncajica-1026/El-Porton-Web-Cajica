@@ -247,3 +247,61 @@ export function estadoEn(fecha: Date = new Date()): EstadoNegocio {
 
   return { abierto, cierraA, proxima };
 }
+
+/* -------------------------------------------------------------
+ * ¿Se puede pedir ahora?
+ *
+ * El carrito bloquea el envío en cuanto se cierra. El servidor
+ * (POST /api/pedidos) da unos minutos de gracia después del cierre:
+ * quien estaba llenando sus datos a las 9:58 y toca Enviar a las 10:01
+ * no merece un rechazo. Antes de abrir no hay gracia.
+ * ----------------------------------------------------------- */
+
+export const GRACIA_SERVIDOR_MIN = 5;
+
+export function puedePedir(fecha: Date = new Date(), graciaMin = 0): boolean {
+  if (estadoEn(fecha).abierto) return true;
+  if (graciaMin <= 0) return false;
+  return estadoEn(new Date(fecha.getTime() - graciaMin * 60_000)).abierto;
+}
+
+/** "Abrimos hoy a la 1:00 p.m." / "Abrimos mañana a la 1:00 p.m." / "" si no se sabe. */
+export function textoReapertura(e: EstadoNegocio): string {
+  if (!e.proxima) return '';
+  const a = e.proxima.hora.startsWith('1:') ? 'a la' : 'a las';
+  return `Abrimos ${e.proxima.etiqueta} ${a} ${e.proxima.hora}`;
+}
+
+/** Mensaje del rechazo del servidor y del carrito cuando está cerrado. */
+export function mensajeCerrado(e: EstadoNegocio): string {
+  const vuelta = textoReapertura(e);
+  const punto = vuelta && !vuelta.endsWith('.') ? '.' : ''; // "p.m." ya trae su punto
+  return `En este momento estamos cerrados y no recibimos pedidos.${vuelta ? ` ${vuelta}${punto}` : ''} Tu pedido queda guardado en el carrito para enviarlo cuando abramos.`;
+}
+
+const NOMBRES_DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
+/**
+ * "Martes a domingo y lunes festivos · 1:00 p.m. a 10:00 p.m.", sacado de
+ * BUSINESS.hours para que nunca se desfase del horario real. Si los días
+ * tienen horarios distintos devuelve '' (mejor nada que algo incorrecto).
+ */
+export function resumenHorario(): string {
+  const orden = [1, 2, 3, 4, 5, 6, 0]; // de lunes a domingo
+  const abiertos = orden.filter((d) => B.hours[d]);
+  if (!abiertos.length) return '';
+  const f = B.hours[abiertos[0]]!;
+  if (abiertos.some((d) => B.hours[d]!.open !== f.open || B.hours[d]!.close !== f.close)) return '';
+  const idx = abiertos.map((d) => orden.indexOf(d));
+  const seguidos = idx.every((v, i) => i === 0 || v === idx[i - 1] + 1);
+  const nombre = (d: number) => NOMBRES_DIA[d];
+  let dias =
+    abiertos.length === 7
+      ? 'Todos los días'
+      : seguidos && abiertos.length > 2
+        ? `${nombre(abiertos[0])} a ${nombre(abiertos[abiertos.length - 1])}`
+        : abiertos.map(nombre).join(', ');
+  const lunesFestivo = !B.hours[1] && B.holidayMondayHours.open === f.open && B.holidayMondayHours.close === f.close;
+  if (lunesFestivo) dias += ' y lunes festivos';
+  return `${capitalizar(dias)} · ${hora12(f.open)} a ${hora12(f.close)}`;
+}

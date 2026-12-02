@@ -29,6 +29,8 @@ import { TIPO_PEDIDO, TIPOS_EN_CARRITO, seOfreceEnCarrito } from '@/lib/tipo-ped
 import { TIEMPOS_POR_DEFECTO, textoAviso, type Tiempos } from '@/lib/tiempos';
 import { CONTACTO, RESENA_GOOGLE, SEGUIR } from '@/data/portada';
 import { Icono } from './Iconos';
+import { useEstadoNegocio } from '@/estado/horario';
+import { mensajeCerrado, textoReapertura } from '@/lib/horario';
 
 const fmt = (n: number) => '$' + n.toLocaleString('es-CO');
 const TELEFONO = (BRAND as { whatsapp: string }).whatsapp;
@@ -56,6 +58,10 @@ export default function Carrito({ tiempos = TIEMPOS_POR_DEFECTO }: { tiempos?: T
   /* Segunda cara: agradecimiento + seguirnos + reseña (tras tocar "Ya lo envié"). */
   const [gracias, setGracias] = useState(false);
   const trampa = useRef<HTMLInputElement>(null);
+  /* Fuera de horario no se envía: el pedido se puede armar (queda guardado)
+     y se envía cuando abran. El servidor también lo rechaza. */
+  const negocio = useEstadoNegocio();
+  const cerrado = negocio !== null && !negocio.abierto;
 
   /* Datos del cliente guardados (solo en el navegador). */
   useEffect(() => {
@@ -146,6 +152,10 @@ export default function Carrito({ tiempos = TIEMPOS_POR_DEFECTO }: { tiempos?: T
   async function enviar() {
     setIntento(true);
     setAviso(null);
+    if (cerrado && negocio) {
+      setAviso(mensajeCerrado(negocio));
+      return;
+    }
     if (!items.length || faltanCampos.length || !consiente) return;
 
     setEnviando(true);
@@ -205,7 +215,7 @@ export default function Carrito({ tiempos = TIEMPOS_POR_DEFECTO }: { tiempos?: T
     setIntento(false);
   }
 
-  const puedeEnviar = items.length > 0 && faltanCampos.length === 0 && consiente && !enviando;
+  const puedeEnviar = items.length > 0 && faltanCampos.length === 0 && consiente && !enviando && !cerrado;
 
   return (
     <>
@@ -543,16 +553,31 @@ export default function Carrito({ tiempos = TIEMPOS_POR_DEFECTO }: { tiempos?: T
                 ⚠️ El valor del domicilio <strong>NO está incluido</strong>. Te lo confirma el asesor por WhatsApp.
               </p>
             )}
-            {aviso && (
+            {aviso && !cerrado && (
               <p className="cart-aviso" role="alert">
                 ⚠️ {aviso}
               </p>
             )}
-            <button type="button" className="cart-send" onClick={enviar} disabled={enviando}>
-              <span aria-hidden="true">🟢</span>{' '}
-              {enviando ? 'Enviando…' : 'Enviar pedido por WhatsApp'}
-            </button>
-            {intento && !puedeEnviar && !enviando && (
+            {cerrado && negocio ? (
+              <>
+                <div className="cart-cerrado" role="status">
+                  <p className="cart-cerrado-titulo">🔒 Ahora estamos cerrados</p>
+                  {textoReapertura(negocio) && <p className="cart-cerrado-hora">{textoReapertura(negocio)}</p>}
+                  <p className="cart-cerrado-sub">
+                    Tu pedido queda guardado en este carrito: vuelve cuando abramos y envíalo con un toque.
+                  </p>
+                </div>
+                <button type="button" className="cart-send cart-send--cerrado" disabled aria-disabled="true">
+                  Cerrado · no recibimos pedidos ahora
+                </button>
+              </>
+            ) : (
+              <button type="button" className="cart-send" onClick={enviar} disabled={enviando}>
+                <span aria-hidden="true">🟢</span>{' '}
+                {enviando ? 'Enviando…' : 'Enviar pedido por WhatsApp'}
+              </button>
+            )}
+            {intento && !puedeEnviar && !enviando && !cerrado && (
               <p className="cart-aviso" role="alert">
                 {faltanCampos.length
                   ? aDomicilio
