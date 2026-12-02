@@ -319,7 +319,7 @@ const MENU = [
   { id:"p-choriperro", cat:"perros", combo:true, emoji:"🌭", img:"assets/Platos/perro-choriperro.jpg",
     name:"Choriperro", desc:"Pan artesanal, chorizo 100% cerdo, cebolla grille, papa en fósforo, salsas, queso y dos huevos de codorniz.",
     options:[{label:"Porción",price:17000}] },
-  { id:"p-tocineta", cat:"perros", combo:true, emoji:"🌭",
+  { id:"p-tocineta", cat:"perros", combo:true, emoji:"🌭", img:"assets/Platos/perro-tocineta.jpg",
     name:"Tocineta", desc:"Pan artesanal, salchicha americana, cebolla grille, salsas, papa en fósforo, queso, tocineta y dos huevos de codorniz.",
     options:[{label:"Porción",price:19000}] },
   { id:"p-mexicano", cat:"perros", combo:true, emoji:"🌭", img:"assets/Platos/perro-mexicano.jpg",
@@ -360,7 +360,7 @@ const MENU = [
     options:[{label:"Porción",price:36000}] },
 
   /* ---------- 4. SALCHIPAPAS ---------- */
-  { id:"s-choripapa", cat:"salchipapas", combo:false, emoji:"🍟",
+  { id:"s-choripapa", cat:"salchipapas", combo:false, emoji:"🍟", img:"assets/Platos/salchipapa-choripapa.jpg",
     name:"Choripapa", desc:"Papa francesa y chorizo 100% cerdo.",
     options:[{label:"Estándar",price:14000},{label:"Con Codorniz",price:19500}] },
   { id:"s-clasica", cat:"salchipapas", combo:false, emoji:"🍟", img:"assets/Platos/salchipapa-clasica.jpg",
@@ -375,7 +375,7 @@ const MENU = [
   { id:"s-mixta", cat:"salchipapas", combo:false, emoji:"🍟", img:"assets/Platos/salchipapa-mixta.jpg", badge:"🍟 Para compartir",
     name:"Salchipapa Mixta", desc:"Papa francesa, salchicha, pollo, res, plátano maduro frito y queso.",
     options:[{label:"Estándar",price:35000},{label:"Con Codorniz",price:40500}] },
-  { id:"s-salchicosta", cat:"salchipapas", combo:false, emoji:"🍟",
+  { id:"s-salchicosta", cat:"salchipapas", combo:false, emoji:"🍟", img:"assets/Platos/salchipapa-salchicosta.jpg",
     name:"Salchicosta", desc:"Papa francesa, salchicha, pollo en trozos, queso, papa fósforo, lechuga, tocineta y queso costeño.",
     options:[{label:"Estándar",price:31000},{label:"Con Codorniz",price:36500}] },
   { id:"s-cheese-bacon", cat:"salchipapas", combo:false, emoji:"🍟", img:"assets/Platos/salchipapa-cheese-bacon.jpg",
