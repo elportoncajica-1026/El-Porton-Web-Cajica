@@ -352,7 +352,7 @@ function Embudo({ eventos, rango, filtro }: { eventos: EventoCr[]; rango: { desd
   const fuga = mayorFuga(valores);
   const max = Math.max(1, valores[0], ...valores);
   return (
-    <Bloque titulo="Embudo" fuente={{ texto: 'Desde ahora', tipo: 'nuevo' }} sub={filtro ? `Solo: ${filtro}` : 'Dónde se cae la gente. Filtra por origen arriba.'}>
+    <Bloque titulo="Embudo" fuente={{ texto: 'Desde ahora', tipo: 'nuevo' }} sub={`${filtro ? `Solo: ${filtro}. ` : ''}Visitas: cada una cuenta hasta el paso más lejos que llegó. "Tocó Personalizar" = abrió la ventana de un plato para elegir opciones (ver una foto no cuenta).`}>
       {() => (
         <div className="cr-embudo">
           {PASOS_EMBUDO.map((p, i) => (

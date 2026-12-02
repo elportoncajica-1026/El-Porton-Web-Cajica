@@ -93,9 +93,21 @@ describe('embudo y origen', () => {
     ev('page_view', 40, meta('viejo')), // fuera del periodo
     { type: 'add_to_cart', created_at: hace(1), meta: null }, // evento viejo sin visita
   ];
-  it('cuenta visitas distintas por paso', () => {
-    expect(embudo(eventos, actual, null)).toEqual([2, 1, 2, 0, 0]);
+  it('cuenta visitas por paso, sin eventos viejos sin visita', () => {
+    expect(embudo(eventos, actual, null)).toEqual([2, 1, 1, 0, 0]);
     expect(embudo(eventos, actual, 'a-antojo')).toEqual([1, 1, 1, 0, 0]);
+  });
+  it('nunca sube de un paso al siguiente: cuenta el paso más avanzado y los anteriores', () => {
+    const vuelve = [
+      ev('page_view', 1, meta('s9')),
+      ev('checkout_opened', 1, meta('s9')), // volvió con el carrito armado
+      ev('order_sent', 1, meta('s9')),
+      ev('checkout_opened', 1, meta('s8')),
+      ev('checkout_opened', 1, meta('s8')),
+    ];
+    const v = embudo(vuelve, actual, null);
+    expect(v).toEqual([2, 2, 2, 2, 1]);
+    for (let i = 1; i < v.length; i++) expect(v[i]).toBeLessThanOrEqual(v[i - 1]);
   });
   it('encuentra la mayor fuga', () => {
     expect(mayorFuga([100, 60, 20, 15, 10])).toBe(2);

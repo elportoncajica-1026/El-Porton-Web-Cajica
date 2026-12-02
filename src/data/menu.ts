@@ -328,7 +328,7 @@ const MENU = [
   { id:"p-hawaiano", cat:"perros", combo:true, emoji:"🌭", img:"assets/Platos/perro-hawaiano.jpg",
     name:"Hawaiano", desc:"Pan artesanal, salchicha americana, salsas, papa en fósforo, piña confitada, jamón de cerdo, queso y dos huevos de codorniz.",
     options:[{label:"Porción",price:19000}] },
-  { id:"p-callejero", cat:"perros", combo:true, emoji:"🌭",
+  { id:"p-callejero", cat:"perros", combo:true, emoji:"🌭", img:"assets/Platos/perro-callejero.jpg",
     name:"Callejero", desc:"Pan artesanal, DOBLE salchicha americana, salsas, papa en fósforo, tocineta, doble queso y dos huevos de codorniz.",
     options:[{label:"Porción",price:24000}] },
   { id:"p-todo-terreno", cat:"perros", combo:true, emoji:"🌭", img:"assets/Platos/perro-todo-terreno.jpg", badge:"🔥 La reina de la casa",

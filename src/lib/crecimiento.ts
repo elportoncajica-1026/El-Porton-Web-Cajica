@@ -135,22 +135,37 @@ export function cambio(ahora: number, antes: number): number | null {
 
 export const PASOS_EMBUDO = [
   { tipo: 'page_view', texto: 'Entró a la web' },
-  { tipo: 'view_item', texto: 'Abrió un plato' },
+  // El evento view_item se registra al tocar "Personalizar" (abre la ventana del plato
+  // para elegir opciones). Ver una foto ampliada NO cuenta.
+  { tipo: 'view_item', texto: 'Tocó "Personalizar"' },
   { tipo: 'add_to_cart', texto: 'Agregó al carrito' },
   { tipo: 'checkout_opened', texto: 'Abrió el carrito' },
   { tipo: 'order_sent', texto: 'Envió el pedido' },
 ] as const;
 
-/** Visitas distintas en cada paso. `filtro` = etiqueta de origen, o null para todas. */
+/**
+ * Visitas en cada paso. `filtro` = etiqueta de origen, o null para todas.
+ *
+ * Cada visita cuenta en el paso MÁS AVANZADO al que llegó y en todos los
+ * anteriores. Así el embudo nunca sube de un paso al siguiente: quien vuelve
+ * con el carrito ya armado y envía sin agregar nada igual pasó por "agregó".
+ *
+ * Solo cuentan los eventos con visita (`meta.sid`): los anteriores a la
+ * medición nueva no se pueden agrupar por visita y descuadraban el embudo
+ * (cada uno contaba como una visita distinta).
+ */
 export function embudo(eventos: EventoCr[], r: Rango, filtro: string | null): number[] {
-  const sets = PASOS_EMBUDO.map(() => new Set<string>());
-  eventos.forEach((e, i) => {
-    if (!enRango(e.created_at, r)) return;
-    if (filtro && etiquetaEvento(e) !== filtro) return;
+  const hondo = new Map<string, number>();
+  for (const e of eventos) {
+    const sid = typeof e.meta?.sid === 'string' ? e.meta.sid : null;
+    if (!sid || !enRango(e.created_at, r)) continue;
+    if (filtro && etiquetaEvento(e) !== filtro) continue;
     const k = PASOS_EMBUDO.findIndex((p) => p.tipo === e.type);
-    if (k >= 0) sets[k].add(claveVisita(e, i));
-  });
-  return sets.map((s) => s.size);
+    if (k >= 0) hondo.set(sid, Math.max(hondo.get(sid) ?? -1, k));
+  }
+  const cuenta = PASOS_EMBUDO.map(() => 0);
+  for (const k of hondo.values()) for (let i = 0; i <= k; i++) cuenta[i]++;
+  return cuenta;
 }
 
 /** Índice del paso con la peor tasa de paso (la mayor fuga), o -1. */
