@@ -37,7 +37,7 @@ export default function Legal() {
 
       <main className="legal-wrap">
         <h1 className="legal-h1">Términos y Política de Datos</h1>
-        <p className="legal-updated">Última actualización: 25 de noviembre de 2026</p>
+        <p className="legal-updated">Última actualización: 2 de diciembre de 2026</p>
 
         <div className="legal-toc">
           <a href="#terminos">Términos y Condiciones</a>
@@ -177,18 +177,16 @@ export default function Legal() {
               Analizar las ventas: saber qué anuncios, redes y platos funcionan, y reconocer a los clientes que vuelven a
               pedir.
             </li>
-            <li>
-              Enviarte promociones y novedades por WhatsApp, <strong>solo si lo autorizas</strong> con la casilla opcional
-              del carrito. Puedes pedir que dejemos de enviarlas cuando quieras.
-            </li>
           </ul>
-          <p>No vendemos ni compartimos tus datos con terceros con fines comerciales.</p>
+          <p>
+            No te enviamos promociones ni publicidad por WhatsApp, y no vendemos ni compartimos tus datos con terceros con
+            fines comerciales.
+          </p>
 
           <h3 className="legal-h3">4. Autorización</h3>
           <p>
             Al marcar la casilla de autorización y enviar tu pedido, autorizas de forma libre, previa e informada el
-            tratamiento de tus datos personales para las finalidades aquí descritas, salvo el envío de promociones, que
-            requiere marcar su propia casilla.
+            tratamiento de tus datos personales para las finalidades aquí descritas.
           </p>
 
           <h3 className="legal-h3">5. Derechos del titular</h3>

@@ -48,7 +48,6 @@ export default function Carrito({ tiempos = TIEMPOS_POR_DEFECTO }: { tiempos?: T
   const [consiente, setConsiente] = useState(false);
   /* Opcionales: no frenan el pedido. */
   const [conocio, setConocio] = useState<Conocio | ''>('');
-  const [promos, setPromos] = useState(false);
   const [intento, setIntento] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -170,7 +169,8 @@ export default function Carrito({ tiempos = TIEMPOS_POR_DEFECTO }: { tiempos?: T
           ...datos,
           items,
           sitio_web: trampa.current?.value ?? '',
-          origen: { ...toquesGuardados(), conocio: conocio || null, promos },
+          // El Portón no envía promociones (2 dic 2026): ya no hay casilla y va siempre en false.
+          origen: { ...toquesGuardados(), conocio: conocio || null, promos: false },
         }),
       });
       const j = await res.json();
@@ -294,7 +294,7 @@ export default function Carrito({ tiempos = TIEMPOS_POR_DEFECTO }: { tiempos?: T
                 que el restaurante lo reciba.
               </p>
               <a className="cart-send" href={enviado} target="_blank" rel="noopener">
-                <span aria-hidden="true">🟢</span> Abrir WhatsApp
+                <Icono nombre="whatsapp" size={20} /> Abrir WhatsApp
               </a>
               <p className="cart-enviado-nota">¿No se abrió solo? Toca el botón de arriba.</p>
               <button
@@ -515,14 +515,6 @@ export default function Carrito({ tiempos = TIEMPOS_POR_DEFECTO }: { tiempos?: T
                   </span>
                 </label>
 
-                <label className="cart-consent cart-consent--opcional">
-                  <input type="checkbox" checked={promos} onChange={(e) => setPromos(e.target.checked)} />
-                  <span>
-                    Quiero recibir promociones y novedades de El Portón por WhatsApp. <em>(Opcional: puedo pedir
-                    que dejen de enviarlas cuando quiera.)</em>
-                  </span>
-                </label>
-
                 {/* Trampa anti-bots: fuera de pantalla, sin foco y oculta para lectores
                     de pantalla. Una persona nunca la rellena; un bot sí. */}
                 <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
@@ -573,7 +565,7 @@ export default function Carrito({ tiempos = TIEMPOS_POR_DEFECTO }: { tiempos?: T
               </>
             ) : (
               <button type="button" className="cart-send" onClick={enviar} disabled={enviando}>
-                <span aria-hidden="true">🟢</span>{' '}
+                <Icono nombre="whatsapp" size={20} />
                 {enviando ? 'Enviando…' : 'Enviar pedido por WhatsApp'}
               </button>
             )}

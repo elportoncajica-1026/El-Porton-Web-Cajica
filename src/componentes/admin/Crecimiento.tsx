@@ -580,7 +580,6 @@ export function Ficha({ cliente: c, alCerrar }: { cliente: Cliente; alCerrar: ()
     ['Llegó la primera vez por', c.primero ? nombreFuente(c.primero.fuente) : SIN_DATO],
     ['Primer anuncio', c.primero?.anuncio ?? '—'],
     ['¿Cómo nos conoció?', textoConocio(c.pedidos.find((p) => p.origen?.conocio)?.origen?.conocio)],
-    ['Acepta promociones', c.promos ? 'Sí' : 'No'],
     ['Pedidos', `${c.pedidos.length} · ${dinero(c.total)}`],
   ];
   return (
@@ -703,7 +702,7 @@ function Dormidos({ lista }: { lista: Cliente[] }) {
                 </tbody>
               </table>
             </div>
-            <p className="cr-nota">Solo se les pueden enviar promociones a quienes marcaron la casilla de promociones en el carrito.</p>
+            <p className="cr-nota">El Portón no envía promociones por WhatsApp (la política de datos no lo contempla): esta lista sirve para saber quién dejó de pedir.</p>
           </>
         )
       }

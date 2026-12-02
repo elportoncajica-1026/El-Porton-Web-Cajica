@@ -152,7 +152,7 @@ export const textoConocio = (v: string | null | undefined): string =>
   OPCIONES_CONOCIO.find((o) => o.valor === v)?.texto ?? 'Sin respuesta';
 
 /** Versión del texto de autorización del carrito. Cambia cuando cambie el texto. */
-export const VERSION_AUTORIZACION = '2026-11-25';
+export const VERSION_AUTORIZACION = '2026-12-02'; // sin promociones
 
 export type OrigenPedido = {
   primero: Toque | null;
