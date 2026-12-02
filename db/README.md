@@ -24,7 +24,9 @@ Si algún día hay que reconstruir el proyecto desde cero, hay que correrlos
 
 **Los 7 están aplicados.**
 
-**Pendiente de aplicar:** `crecimiento-setup.sql` (columna `orders.origen` para el panel "Crecimiento"). La web funciona igual sin ella: el pedido se guarda, solo que sin origen.
+**Aplicado después:** `crecimiento-setup.sql` (columna `orders.origen` para el panel "Crecimiento"). Comprobado el 2026-12-01: la API ya reconoce la columna.
+
+**Aplicado el 2026-12-02:** `publicaciones-setup.sql` (tablas `publicaciones`, `metricas_publicacion` y `conexiones`, más la función pública `red_de_publicacion()`, para la página de Publicaciones). Comprobado: `anon` no puede leer las tablas y `red_de_publicacion()` responde.
 
 ### Atajo: `reconstruir-todo.sql`
 

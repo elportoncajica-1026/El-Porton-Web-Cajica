@@ -49,8 +49,9 @@ import {
   type PedidoCr,
 } from '@/lib/crecimiento';
 import { Contador, Esqueleto } from './Animaciones';
+import { Conexiones, TopPublicaciones } from './Publicaciones';
 
-const COLUMNAS = 'id,created_at,customer_name,customer_phone,customer_address,payment_method,cash_change,subtotal,items,status';
+export const COLUMNAS = 'id,created_at,customer_name,customer_phone,customer_address,payment_method,cash_change,subtotal,items,status';
 const PAGINA = 1000;
 const MAX_PAGINAS = 30;
 /* Colores de las series (validados para daltonismo sobre el fondo del panel). */
@@ -63,11 +64,11 @@ const PERIODOS = [
 const NOMBRES_PLATO = new Map(MENU.map((p) => [p.id, p.name]));
 const pct = (v: number | null) => (v === null ? '—' : `${(v * 100).toFixed(1).replace('.', ',')}%`);
 
-type Fila = Record<string, unknown>;
-type Resp = { data: Fila[] | null; error: { message: string } | null };
+export type Fila = Record<string, unknown>;
+export type Resp = { data: Fila[] | null; error: { message: string } | null };
 
 /** Pide todas las páginas de una consulta (hasta MAX_PAGINAS). */
-async function porPaginas(consulta: (a: number, b: number) => PromiseLike<Resp>): Promise<{ filas: Fila[]; error: string | null }> {
+export async function porPaginas(consulta: (a: number, b: number) => PromiseLike<Resp>): Promise<{ filas: Fila[]; error: string | null }> {
   const filas: Fila[] = [];
   for (let i = 0; i < MAX_PAGINAS; i++) {
     const { data, error } = await consulta(i * PAGINA, (i + 1) * PAGINA - 1);
@@ -79,7 +80,7 @@ async function porPaginas(consulta: (a: number, b: number) => PromiseLike<Resp>)
 }
 
 /* ---------- animación al entrar en pantalla ---------- */
-function useVisible<T extends Element>(): [React.RefObject<T | null>, boolean] {
+export function useVisible<T extends Element>(): [React.RefObject<T | null>, boolean] {
   const ref = useRef<T>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -105,7 +106,7 @@ function useVisible<T extends Element>(): [React.RefObject<T | null>, boolean] {
   return [ref, visible];
 }
 
-function Bloque({
+export function Bloque({
   titulo,
   sub,
   fuente,
@@ -131,7 +132,13 @@ function Bloque({
   );
 }
 
-export default function Crecimiento({ recargarToken }: { recargarToken: number }) {
+export default function Crecimiento({
+  recargarToken,
+  abrirPublicacion,
+}: {
+  recargarToken: number;
+  abrirPublicacion?: (id: string | null) => void;
+}) {
   const sb = supabaseNavegador();
   const [dias, setDias] = useState(30);
   const [pedidos, setPedidos] = useState<PedidoCr[] | null>(null);
@@ -179,7 +186,16 @@ export default function Crecimiento({ recargarToken }: { recargarToken: number }
   return (
     <>
       {error && <p className="login-error">{error}</p>}
-      <CrecimientoVista pedidos={pedidos} eventos={eventos} ahora={ahora} dias={dias} onDias={setDias} sinOrigen={sinOrigen} />
+      <CrecimientoVista
+        pedidos={pedidos}
+        eventos={eventos}
+        ahora={ahora}
+        dias={dias}
+        onDias={setDias}
+        sinOrigen={sinOrigen}
+        abrirPublicacion={abrirPublicacion}
+        recargarToken={recargarToken}
+      />
     </>
   );
 }
@@ -192,6 +208,8 @@ export function CrecimientoVista({
   dias,
   onDias,
   sinOrigen,
+  abrirPublicacion,
+  recargarToken = 0,
 }: {
   pedidos: PedidoCr[];
   eventos: EventoCr[];
@@ -199,6 +217,8 @@ export function CrecimientoVista({
   dias: number;
   onDias: (d: number) => void;
   sinOrigen: boolean;
+  abrirPublicacion?: (id: string | null) => void;
+  recargarToken?: number;
 }) {
   const [filtro, setFiltro] = useState<string>('');
   const datos = useMemo(() => {
@@ -258,7 +278,17 @@ export function CrecimientoVista({
         </p>
       )}
 
+      <Conexiones recargarToken={recargarToken} />
+
       <Kpis res={datos.res} prev={datos.prev} />
+
+      <TopPublicaciones
+        pedidos={pedidos}
+        eventos={eventos}
+        rango={datos.actual}
+        recargarToken={recargarToken}
+        abrir={abrirPublicacion}
+      />
 
       <div className="cr-dos">
         <Embudo eventos={eventos} rango={datos.actual} filtro={filtro || null} />
@@ -281,9 +311,6 @@ export function CrecimientoVista({
 
       <Calor matriz={datos.calor} />
 
-      <Bloque titulo="Redes" fuente={{ texto: 'Fase posterior', tipo: 'meta' }} sub="Primero Meta Ads (gasto e impresiones, para el costo por pedido), luego Instagram. TikTok entrega menos datos.">
-        {() => null}
-      </Bloque>
     </div>
   );
 }
@@ -538,7 +565,7 @@ function ListaClientes({ lista }: { lista: Cliente[] }) {
   );
 }
 
-function Ficha({ cliente: c, alCerrar }: { cliente: Cliente; alCerrar: () => void }) {
+export function Ficha({ cliente: c, alCerrar }: { cliente: Cliente; alCerrar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
